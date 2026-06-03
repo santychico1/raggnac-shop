@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Reglas de seguridad Firestore para Raggnac Shop.
+// Cualquiera puede LEER el catálogo público; solo el admin puede modificar
+// productos y categorías. Los pedidos se pueden crear sin login (checkout),
+// pero solo el admin los puede listar/leer/modificar.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "admin@ejemplo.com"; // reemplazar por el mismo email de VITE_ADMIN_EMAIL
+    }
+
+    // --- Catálogo público ---
+    match /categorias/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /productos/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Pedidos ---
+    // Permitimos crear desde la web pública (carrito).
+    // Validamos forma mínima para evitar basura.
+    match /pedidos/{id} {
+      allow create: if request.resource.data.keys().hasAll(['cliente','items','total','estado','createdAt'])
+                    && request.resource.data.total is number
+                    && request.resource.data.estado == 'pendiente';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

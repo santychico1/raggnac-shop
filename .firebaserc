@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "raggnacweb"
+  },
+  "targets": {
+    "raggnacweb": {
+      "hosting": {
+        "tienda": [
+          "raggnac-tienda"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
